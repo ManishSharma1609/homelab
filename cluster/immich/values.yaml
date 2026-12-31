@@ -1,0 +1,26 @@
+controllers:
+  main:
+    containers:
+      main:
+        env:
+          DB_HOSTNAME: immich-db-rw          # CNPG's read-write service
+          DB_DATABASE_NAME: immich
+          DB_VECTOR_EXTENSION: vectorchord
+          DB_USERNAME:
+            valueFrom:
+              secretKeyRef:
+                name: immich-db-app          # created by CNPG, never in Git
+                key: username
+          DB_PASSWORD:
+            valueFrom:
+              secretKeyRef:
+                name: immich-db-app
+                key: password
+
+immich:
+  persistence:
+    library:
+      existingClaim: immich-library
+
+valkey:
+  enabled: true

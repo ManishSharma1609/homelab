@@ -1,0 +1,7 @@
+# Never commit secrets
+*.token
+*secret*
+kubeconfig
+k3s.yaml
+user-data
+.env

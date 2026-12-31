@@ -1,0 +1,1 @@
+/var/lib/longhorn-disk/longhorn.img /var/lib/longhorn ext4 loop,discard,nofail 0 2

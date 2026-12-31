@@ -1,0 +1,10 @@
+persistence:
+  defaultClass: true
+  defaultClassReplicaCount: 1   # single storage node for now
+csi:
+  attacherReplicaCount: 1
+  provisionerReplicaCount: 1
+  resizerReplicaCount: 1
+  snapshotterReplicaCount: 1
+longhornUI:
+  replicas: 1
