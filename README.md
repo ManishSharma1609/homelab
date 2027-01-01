@@ -77,55 +77,43 @@ flowchart LR
 
 ## What runs inside the cluster
 
+### Serving photos
+
 ```mermaid
-flowchart LR
-  user["Phones and laptops"] -->|"HTTPS · Tailscale Serve"| lb
-
-  subgraph ns_immich["namespace: immich"]
-    lb["immich-lb<br/>LoadBalancer :2283"] --> server["immich-server"]
-    server --> ml["machine-learning<br/>smart search · faces"]
-    server --> valkey["valkey"]
-    server --> db[("immich-db<br/>PostgreSQL 18 + VectorChord")]
-    server --> lib[("immich-library<br/>Longhorn PVC")]
-  end
-
-  subgraph ns_cnpg["namespace: cnpg-system"]
-    op["CloudNativePG operator"]
-  end
-
-  subgraph ns_lh["namespace: longhorn-system"]
-    lhm["Longhorn manager + CSI"]
-    lhdisk[("ext4 loop disk<br/>/var/lib/longhorn")]
-  end
-
-  subgraph ns_mon["namespace: monitoring"]
-    prom["Prometheus"] --> am["Alertmanager"]
-    graf["Grafana :3000"] --> prom
-    ne["node-exporter<br/>on both nodes"]
-  end
-
-  subgraph ns_flux["namespace: flux-system"]
-    flux["Flux controllers<br/>source · kustomize · helm · notification"]
-  end
-
-  op -. manages .-> db
-  lib --> lhm --> lhdisk
-  db --> lhm
-  prom -. scrapes .-> ne
-  prom -. scrapes .-> lhm
-  prom -. scrapes .-> db
-  am -->|"webhook"| discord["Discord #alerts"]
-  flux -->|"errors"| discord
-  github["GitHub repo"] -->|"pull"| flux
-  flux -. deploys .-> server
-  flux -. deploys .-> op
-  flux -. deploys .-> lhm
-  flux -. deploys .-> prom
+flowchart TB
+  user["Phones and laptops"] -->|"HTTPS via Tailscale Serve"| lb["immich-lb<br/>LoadBalancer :2283"]
+  lb --> server["immich-server"]
+  server --> ml["machine-learning<br/>smart search · faces"]
+  server --> valkey["valkey cache"]
+  server --> db[("immich-db<br/>PostgreSQL 18 + VectorChord")]
+  server --> lib[("immich-library<br/>Longhorn PVC")]
+  op["CloudNativePG operator"] -. manages .-> db
+  db --> lh["Longhorn"]
+  lib --> lh
+  lh --> disk[("ext4 loop disk<br/>on NVMe")]
 
   classDef data fill:#064e3b,stroke:#34d399,color:#ecfdf5
   classDef ext fill:#0f172a,stroke:#a78bfa,color:#f9fafb
-  class db,lib,lhdisk data
-  class user,discord,github ext
+  class db,lib,disk data
+  class user ext
+```
+
+### Keeping it healthy
+
+```mermaid
+flowchart TB
+  github["GitHub repo"] -->|"pull"| flux["Flux"]
+  flux -->|"deploys"| charts["Longhorn · CNPG<br/>monitoring · Immich"]
+  ne["node-exporter<br/>both nodes"] --> prom["Prometheus"]
+  lhm["Longhorn metrics"] --> prom
+  pg["PostgreSQL metrics"] --> prom
+  prom --> graf["Grafana dashboards"]
+  prom --> am["Alertmanager"]
+  am -->|"webhook"| discord["Discord #alerts"]
+  flux -->|"failed reconciles"| discord
+
+  classDef ext fill:#0f172a,stroke:#a78bfa,color:#f9fafb
+  class github,discord ext
 ```
 
 ---
