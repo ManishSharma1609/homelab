@@ -8,7 +8,7 @@ spec:
     - name: infrastructure
   interval: 10m
   path: ./infrastructure/configs
-  prune: false
+  prune: true
   wait: true
   timeout: 5m
   sourceRef:

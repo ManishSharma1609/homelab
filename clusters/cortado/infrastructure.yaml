@@ -6,7 +6,7 @@ metadata:
 spec:
   interval: 10m
   path: ./infrastructure
-  prune: false                 # switch on after the migration is finished
+  prune: true
   wait: true
   timeout: 10m
   sourceRef:
