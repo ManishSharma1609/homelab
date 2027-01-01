@@ -1,48 +1,59 @@
 # Rebuild runbook
 
-Steps to rebuild one or both nodes. Ansible and Flux do most of the work; this lists
-what has to happen by hand, in order.
+One command rebuilds the platform; this lists the few manual steps around it.
 
-## Before you start
+## What you need
 
-- [ ] The **age private key** is available (password manager, "homelab SOPS age key").
-      Without it nothing in the repo can be decrypted.
-- [ ] You can log in to the **Tailscale admin console** and to **GitHub**.
-- [ ] Data: photos and the Immich database are **not** in Git. Restore them from backups,
-      or re-upload the originals, after the cluster is back.
+- The **age private key** (password manager: "homelab SOPS age key"). It decrypts
+  everything: the k3s token, the Tailscale OAuth client, the Flux deploy key and all secrets.
+- Access to the **Tailscale admin console**.
+- Data (photos, Immich database) is **not** in Git: restore it from backups, or re-upload
+  the originals, once the cluster is back.
 
-## Tailscale: remove the old machine entry first
+## 1. Prepare the machines (manual)
 
-If a machine is **reinstalled** (new OS or new VM), delete its old entry in the
-**Tailscale admin console → Machines** *before* it rejoins. Otherwise the new install
-registers as `affogato-1` / `cortado-1`, and MagicDNS names, SSH shortcuts and
-Tailscale Serve URLs no longer match.
+**cortado (server)**
 
-Fresh machines join with the Tailscale **OAuth client** (in the SOPS-encrypted Ansible
-vars) as `tag:homelab`, so no new auth key is needed.
+1. BIOS: SATA/NVMe = **AHCI**, battery charge **custom 50–80%**, Secure Boot on.
+2. Install Fedora KDE, btrfs, **no disk encryption**, hostname `cortado`.
+3. Install the tools and the key:
 
-## cortado (server), reinstalled from scratch
+```
+sudo dnf install -y git ansible-core age
+# sops: install the latest release from github.com/getsops/sops (verify the checksum)
+git clone git@github.com:<user>/homelab.git ~/homelab
+mkdir -p ~/.config/sops/age && nano ~/.config/sops/age/keys.txt   # paste the age key
+chmod 600 ~/.config/sops/age/keys.txt
+ansible-galaxy collection install -r ~/homelab/ansible/requirements.yml
+```
 
-1. BIOS: SATA/NVMe operation = **AHCI**, battery charge **custom 50–80%**, Secure Boot on.
-2. Install Fedora (KDE), btrfs, **no disk encryption**, hostname `cortado`.
-3. Remove the old `cortado` entry in the Tailscale admin console.
-4. Install git, ansible-core and sops; clone this repo; restore the age key to
-   `~/.config/sops/age/keys.txt`.
-5. Run Ansible (base → tailscale → k3s server → Flux).
-6. Flux reconciles infrastructure → configs → apps.
-7. Restore Immich data (backup) or re-upload originals.
-8. Update the Immich server URL in phone apps if the Tailscale Serve address changed.
+**affogato (remote VM)**
 
-## affogato (remote VM), recreated
+1. On roastery, recreate the VM from the Debian cloud image and the cloud-init seed
+   (`hosts/affogato/`).
 
-1. On roastery: recreate the VM from the Debian cloud image and the cloud-init seed
-   (see `hosts/affogato/` and `hosts/roastery/`).
-2. Remove the old `affogato` entry in the Tailscale admin console.
-3. Run Ansible (base → tailscale → k3s agent). The label and taint are reapplied automatically.
+**Tailscale:** if a machine was **reinstalled**, delete its old entry in the admin console
+first, otherwise the new one registers as `cortado-1` / `affogato-1`.
 
-## After any rebuild
+## 2. Rebuild (one command)
 
-- [ ] `kubectl get nodes` shows both nodes Ready.
-- [ ] `flux get kustomizations` and `flux get helmreleases -A` are all Ready.
-- [ ] A test alert reaches Discord.
-- [ ] Immich opens, and photos are visible.
+```
+cd ~/homelab/ansible
+ansible-playbook playbooks/site.yml -K
+```
+
+base → tailscale (joins with the OAuth client as `tag:homelab`) → k3s server and agent →
+Flux, which then restores infrastructure → configs → apps from Git.
+
+## 3. Verify
+
+- [ ] `kubectl get nodes`: both Ready
+- [ ] `flux get kustomizations` and `flux get helmreleases -A`: all Ready
+- [ ] A test alert reaches Discord
+- [ ] Immich opens; restore or re-upload the photos
+- [ ] Update the Immich server URL in the phone apps if the Tailscale Serve address changed
+
+## Routine check (no rebuild)
+
+`ansible-playbook playbooks/site.yml --check --diff -K` should report `changed=0`.
+Anything else means a machine drifted from the code.

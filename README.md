@@ -40,6 +40,7 @@ flowchart LR
 - **GitOps with Flux:** three dependency-ordered layers (infrastructure → configs → apps), prune enabled, failures reported to Discord.
 - **Encrypted secrets in Git:** SOPS + age, decrypted in-cluster by Flux; a gitleaks pre-commit hook blocks plaintext secrets.
 - **Monitoring and alerting:** custom 90% disk/memory/CPU and temperature alerts for both nodes, delivered to Discord.
+- **One-command rebuild:** Ansible (`site.yml`) provisions the OS, Tailscale, k3s and Flux; Flux restores every app. Verified idempotent on the live cluster.
 - **Rebuilt from Git:** the whole cluster was torn down and recreated from this repo when the hosts were renamed.
 
 ## Stack
@@ -48,6 +49,7 @@ flowchart LR
 |---|---|
 | Kubernetes | k3s, Traefik, ServiceLB |
 | Networking | Tailscale (MagicDNS, Serve), flannel over `tailscale0` |
+| Provisioning | Ansible (roles: base, tailscale, k3s_server, k3s_agent, flux) |
 | GitOps & secrets | Flux, Kustomize, Helm, SOPS + age, gitleaks |
 | Storage & data | Longhorn, CloudNativePG (PostgreSQL 18 + VectorChord) |
 | Observability | Prometheus, Grafana, Alertmanager → Discord |
@@ -59,6 +61,7 @@ flowchart LR
 clusters/cortado/   Flux entry point and layer definitions
 infrastructure/     Longhorn, CNPG, monitoring, alert rules, chart sources
 apps/               Immich
+ansible/            inventory, roles and playbooks (site.yml rebuilds everything)
 hosts/              per-host OS config and cloud-init
 docs/               details, setup log
 ```
@@ -69,7 +72,7 @@ docs/               details, setup log
 - [x] Longhorn + CloudNativePG + Immich
 - [x] Monitoring and Discord alerts
 - [x] SOPS + Flux GitOps
-- [ ] Ansible host provisioning and a one-command rebuild
+- [x] Ansible host provisioning and a one-command rebuild
 - [ ] CI checks on every push
 - [ ] Backups to the remote node
 - [ ] Public projects via Cloudflare Tunnel, portfolio on AWS Amplify
