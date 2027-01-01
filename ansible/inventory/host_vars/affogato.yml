@@ -1,0 +1,5 @@
+k3s_node_labels:
+  node-role.kubernetes.io/worker: "true"
+  location: remote
+k3s_node_taints:
+  - location=remote:NoSchedule

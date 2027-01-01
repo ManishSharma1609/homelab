@@ -1,0 +1,17 @@
+- name: Tailscale (and IP facts)
+  hosts: all
+  become: true
+  any_errors_fatal: true
+  roles: [tailscale]
+
+- name: k3s server
+  hosts: k3s_server
+  become: true
+  any_errors_fatal: true
+  roles: [k3s_server]
+
+- name: k3s agents
+  hosts: k3s_agents
+  become: true
+  any_errors_fatal: true
+  roles: [k3s_agent]

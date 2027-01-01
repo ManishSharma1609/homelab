@@ -3,5 +3,3 @@ longhorn_disk_size: 300G
 longhorn_disk_dir: /var/lib/longhorn-disk
 longhorn_mount: /var/lib/longhorn
 nouveau_blacklist: false
-# Reuse the config files already in the repo: hosts/<hostname>/...
-host_config_dir: "{{ inventory_dir }}/../../hosts/{{ inventory_hostname }}"

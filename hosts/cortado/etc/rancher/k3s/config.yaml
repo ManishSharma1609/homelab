@@ -1,6 +1,0 @@
-node-ip: 100.102.154.47
-advertise-address: 100.102.154.47
-flannel-iface: tailscale0
-tls-san:
-  - cortado
-  - 100.102.154.47

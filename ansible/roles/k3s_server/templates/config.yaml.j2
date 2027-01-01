@@ -1,0 +1,7 @@
+node-ip: {{ tailscale_ipv4 }}
+advertise-address: {{ tailscale_ipv4 }}
+flannel-iface: {{ flannel_iface }}
+token-file: /etc/rancher/k3s/token
+tls-san:
+  - {{ inventory_hostname }}
+  - {{ tailscale_ipv4 }}

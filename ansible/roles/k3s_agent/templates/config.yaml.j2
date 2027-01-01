@@ -1,0 +1,4 @@
+server: https://{{ hostvars[k3s_server_node].tailscale_ipv4 }}:6443
+token-file: /etc/rancher/k3s/token
+node-ip: {{ tailscale_ipv4 }}
+flannel-iface: {{ flannel_iface }}

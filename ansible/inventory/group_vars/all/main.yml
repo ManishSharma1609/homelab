@@ -1,6 +1,6 @@
 k3s_version: v1.37.4+k3s1
-k3s_server_ip: 100.102.154.47        # cortado's Tailscale IP
 flannel_iface: tailscale0
 tailscale_tags: "tag:homelab"
-# Passed with the OAuth secret: permanent (not ephemeral) and auto-approved
 tailscale_authkey_params: "?ephemeral=false&preauthorized=true"
+# Reuse the config files already in the repo: hosts/<hostname>/...
+host_config_dir: "{{ inventory_dir }}/../../hosts/{{ inventory_hostname }}"
