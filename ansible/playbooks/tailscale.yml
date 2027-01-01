@@ -1,0 +1,9 @@
+- name: Tailscale
+  hosts: all
+  become: true
+  roles:
+    - tailscale
+  post_tasks:
+    - name: Show each node's Tailscale IP
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} → {{ tailscale_ipv4 | default('not connected') }}"
