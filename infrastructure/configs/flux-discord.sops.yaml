@@ -1,0 +1,22 @@
+apiVersion: v1
+data:
+    address: ENC[AES256_GCM,data:Iv7sUg6WtF+1izUP/i210v7Pzn36Jn//9zuPfcUBMWyIkfYs774gClWrGmncnObDPp3XxBTNY3gK6MJf6FRt5nY2Iqxq71hV5EjgWS7/+l/SYf18IuGMNf8fbjz0S43NtC1Mhf2iRUx6uc5kQ2sOJ2CcO2lhHl8F2OkOaQkDbhjQ47WRWYPwFFCJpVqyp5IzkF7MkWeW2KEB0i5hn/Vod9NE4+Q=,iv:ofFmL4IWvr7Z6LDIwfDIYjaaAF5U46B2FwamfHnEMwY=,tag:6VOEHgGM1gpmeg3twN927g==,type:str]
+kind: Secret
+metadata:
+    name: flux-discord
+    namespace: flux-system
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBaaFNtcytpNitaa1BsYTdj
+            c1lKc1JELzA4QlZodHc2MTdVVWUybjF4bEdzCnFHQVFXRWZ5T1BKaE9UcjY5Ym9L
+            Z3pzL3ViQkxnWFZGOG02QU9RcWk0Uk0KLS0tIG16SjUwM0VmRzQxVytHTmo5R1Vu
+            eWdEbEF2N0RDWlM5b3V1Rm5wVW50VTQKvZAMwVvZ2imv8Z8G8858HiUs/BhxapEI
+            5Lx66pQ+eDpBNHe4gnBZCEnYUnt0Rs8rH4Q2vWpYoDR0L+ru8oh7cQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age14kwetvwgjs505gc5wtf73nta2xfg2ugh6hdy8lry6z0y7vl9k9ls4jqedl
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2027-01-01T16:11:01Z"
+    mac: ENC[AES256_GCM,data:vDHkP5frRlzIzGBD8fdXOgCl4547OO2QSAXTOnVFAtCWDGqa5Ej1tgDIXqny3n0FpxeURVcyQ/WIQwwYca7YWx5lNzF+oGWEeVt6QxKihfUHpzTdiBVzb+NbDvHMCl/ZsByAJTxEGTE8k45uZuR/mxEIAWW8PVOAdoEyeQuDkwg=,iv:bPuBo+0Uizlhe1KqbVjq6/2Wx1h5RckFhHNEvuQ6VRY=,tag:jlaFVv08SZA3qaHUAAALeg==,type:str]
+    version: 3.13.3
