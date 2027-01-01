@@ -36,7 +36,9 @@ alertmanager:
         - receiver: "null"
           matchers: ['node = "affogato"']
         - receiver: "null"
-          matchers: ['instance =~ "100.122.194.48:.*"']
+          matchers: 
+            - 'instance =~ "100.122.194.48:.*"'
+            - 'alertname !~ "Host.*"'
     receivers:
       - name: "null"
       - name: discord

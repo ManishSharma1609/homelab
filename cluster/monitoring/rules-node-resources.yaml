@@ -1,0 +1,54 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: homelab-node-resources
+  namespace: monitoring
+  labels:
+    release: monitoring          # lets kube-prometheus-stack's Prometheus pick this up
+spec:
+  groups:
+    - name: homelab.node-resources
+      rules:
+        - alert: HostDiskUsageHigh
+          expr: |
+            (1 - node_filesystem_avail_bytes{fstype=~"ext4|xfs|btrfs",mountpoint!~"/boot.*|/var/lib/kubelet/.*"}
+                 / node_filesystem_size_bytes{fstype=~"ext4|xfs|btrfs",mountpoint!~"/boot.*|/var/lib/kubelet/.*"}) * 100 > 90
+          for: 10m
+          labels: { severity: warning }
+          annotations:
+            summary: 'Disk {{ $labels.mountpoint }} on {{ $labels.instance }} is {{ $value | printf "%.0f" }}% full'
+            description: 'Over 90% used for 10 minutes.'
+
+        - alert: HostDiskUsageCritical
+          expr: |
+            (1 - node_filesystem_avail_bytes{fstype=~"ext4|xfs|btrfs",mountpoint!~"/boot.*|/var/lib/kubelet/.*"}
+                 / node_filesystem_size_bytes{fstype=~"ext4|xfs|btrfs",mountpoint!~"/boot.*|/var/lib/kubelet/.*"}) * 100 > 95
+          for: 5m
+          labels: { severity: critical }
+          annotations:
+            summary: 'Disk {{ $labels.mountpoint }} on {{ $labels.instance }} is {{ $value | printf "%.0f" }}% full'
+            description: 'Over 95% used. Free up space now.'
+
+        - alert: HostMemoryUsageHigh
+          expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 90
+          for: 10m
+          labels: { severity: warning }
+          annotations:
+            summary: 'Memory on {{ $labels.instance }} is {{ $value | printf "%.0f" }}% used'
+            description: 'Over 90% for 10 minutes.'
+
+        - alert: HostCPUUsageHigh
+          expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 90
+          for: 15m
+          labels: { severity: warning }
+          annotations:
+            summary: 'CPU on {{ $labels.instance }} is {{ $value | printf "%.0f" }}% busy'
+            description: 'Over 90% for 15 minutes.'
+
+        - alert: HostTemperatureHigh
+          expr: node_hwmon_temp_celsius > 90
+          for: 10m
+          labels: { severity: warning }
+          annotations:
+            summary: 'Temperature on {{ $labels.instance }} ({{ $labels.chip }} {{ $labels.sensor }}) is {{ $value | printf "%.0f" }}°C'
+            description: 'Over 90°C for 10 minutes. Check the fans, airflow and dust.'
