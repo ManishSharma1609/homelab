@@ -44,7 +44,7 @@ alertmanager:
           - webhook_url_file: /etc/alertmanager/secrets/alertmanager-discord/webhook-url
             send_resolved: true
             username: cortado-alerts
-            content: '{{ if eq .Status "firing" }}https://tenor.com/view/aram-alert-cat-gif-16327425823413946294{{ end }}'
+            avatar_url: https://media1.tenor.com/m/4parR60gx7YAAAAd/aram-alert.gif
             title: '{{ if eq .Status "firing" }}FIRING{{ else }}RESOLVED{{ end }}: {{ .CommonLabels.alertname }}'
             message: |-
               {{ range .Alerts }}**{{ .Labels.severity }}** · {{ .Labels.namespace }}
