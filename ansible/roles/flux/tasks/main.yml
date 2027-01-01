@@ -1,0 +1,58 @@
+- name: Installed Flux CLI version
+  ansible.builtin.command: flux --version
+  register: flux_ver
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install Flux CLI (pinned)
+  ansible.builtin.shell: curl -s https://fluxcd.io/install.sh | FLUX_VERSION={{ flux_version }} bash
+  when: flux_ver.rc != 0 or flux_version not in flux_ver.stdout
+
+- name: Is Flux already running? (it manages itself once installed)
+  ansible.builtin.command: kubectl -n flux-system get kustomization flux-system
+  register: flux_present
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Remember the result
+  ansible.builtin.set_fact:
+    flux_installed: "{{ flux_present.rc == 0 }}"
+
+- name: flux-system namespace (first install only)
+  ansible.builtin.command: kubectl create namespace flux-system
+  when: not flux_installed
+  failed_when: false
+
+- name: sops-age secret (lets Flux decrypt SOPS files)
+  ansible.builtin.shell: >-
+    kubectl -n flux-system create secret generic sops-age
+    --from-file=age.agekey={{ age_key_file }}
+    --dry-run=client -o yaml | kubectl apply -f -
+  register: age
+  changed_when: "'created' in age.stdout or 'configured' in age.stdout"
+  no_log: true
+
+- name: Flux deploy key (restored from the SOPS-encrypted file)
+  ansible.builtin.command: kubectl apply -f -
+  args:
+    stdin: "{{ lookup('community.sops.sops', repo_root + '/ansible/files/flux-system-secret.sops.yaml') }}"
+  register: dk
+  changed_when: "'created' in dk.stdout or 'configured' in dk.stdout"
+  no_log: true
+
+- name: Flux controllers (first install only)
+  ansible.builtin.command: kubectl apply -f {{ flux_cluster_path }}/gotk-components.yaml
+  when: not flux_installed
+
+- name: Wait for Flux CRDs (first install only)
+  ansible.builtin.command: >-
+    kubectl wait --for condition=established --timeout=120s
+    crd/gitrepositories.source.toolkit.fluxcd.io crd/kustomizations.kustomize.toolkit.fluxcd.io
+  changed_when: false
+  when: not flux_installed and not ansible_check_mode
+
+- name: Flux sync, GitRepository + root Kustomization (first install only)
+  ansible.builtin.command: kubectl apply -k {{ flux_cluster_path }}
+  when: not flux_installed

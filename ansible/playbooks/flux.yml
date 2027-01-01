@@ -1,0 +1,5 @@
+- name: Flux GitOps
+  hosts: k3s_server
+  become: true
+  any_errors_fatal: true
+  roles: [flux]

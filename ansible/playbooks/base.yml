@@ -1,5 +1,6 @@
 - name: Base OS configuration
   hosts: all
   become: true
+  any_errors_fatal: true
   roles:
     - base

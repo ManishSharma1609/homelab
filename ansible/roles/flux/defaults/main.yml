@@ -1,0 +1,4 @@
+flux_version: "2.10.2"
+repo_root: "{{ inventory_dir }}/../.."
+flux_cluster_path: "{{ repo_root }}/clusters/{{ inventory_hostname }}/flux-system"
+age_key_file: "{{ lookup('env', 'HOME') }}/.config/sops/age/keys.txt"
