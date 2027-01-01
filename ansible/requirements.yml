@@ -1,0 +1,5 @@
+collections:
+  - name: community.sops        # read SOPS-encrypted variables
+  - name: community.general
+  - name: ansible.posix         # mount, sysctl, firewalld
+  - name: kubernetes.core       # talk to the cluster
