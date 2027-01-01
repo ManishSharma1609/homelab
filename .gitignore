@@ -5,3 +5,6 @@ kubeconfig
 k3s.yaml
 user-data
 .env
+# age keys: never commit
+keys.txt
+*.agekey

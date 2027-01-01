@@ -1,0 +1,6 @@
+creation_rules:
+  - path_regex: ansible/.*\.sops\.ya?ml$
+    age: age14kwetvwgjs505gc5wtf73nta2xfg2ugh6hdy8lry6z0y7vl9k9ls4jqedl
+  - path_regex: .*\.sops\.ya?ml$
+    encrypted_regex: ^(data|stringData)$
+    age: age14kwetvwgjs505gc5wtf73nta2xfg2ugh6hdy8lry6z0y7vl9k9ls4jqedl
