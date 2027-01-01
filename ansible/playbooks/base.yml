@@ -1,0 +1,5 @@
+- name: Base OS configuration
+  hosts: all
+  become: true
+  roles:
+    - base

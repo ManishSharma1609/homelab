@@ -1,0 +1,7 @@
+- name: Restart NetworkManager
+  ansible.builtin.systemd:
+    name: NetworkManager
+    state: restarted
+
+- name: Reload udev rules
+  ansible.builtin.command: udevadm control --reload-rules

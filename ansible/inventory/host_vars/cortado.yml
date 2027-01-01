@@ -1,0 +1,3 @@
+longhorn_disk_enabled: true
+longhorn_disk_size: 300G
+nouveau_blacklist: true        # dead NVIDIA GPU

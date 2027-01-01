@@ -1,0 +1,91 @@
+- name: Install base packages
+  ansible.builtin.package:
+    name: [iscsi-initiator-utils, nfs-utils, cryptsetup, device-mapper, jq, age, git]
+    state: present
+
+- name: Longhorn kernel modules load at boot
+  ansible.builtin.copy:
+    src: "{{ host_config_dir }}/etc/modules-load.d/longhorn.conf"
+    dest: /etc/modules-load.d/longhorn.conf
+    mode: "0644"
+
+- name: Load Longhorn kernel modules now
+  community.general.modprobe:
+    name: "{{ item }}"
+    state: present
+  loop: [iscsi_tcp, dm_crypt]
+
+- name: iSCSI daemon enabled
+  ansible.builtin.systemd:
+    name: iscsid
+    enabled: true
+    state: started
+
+- name: Read current kernel arguments
+  ansible.builtin.command: grubby --info=DEFAULT
+  register: grubby_info
+  changed_when: false
+  check_mode: false
+  when: nouveau_blacklist
+
+- name: Blacklist nouveau (failed NVIDIA GPU)
+  ansible.builtin.command: >-
+    grubby --update-kernel=ALL
+    --args="rd.driver.blacklist=nouveau modprobe.blacklist=nouveau"
+  when: nouveau_blacklist and 'modprobe.blacklist=nouveau' not in grubby_info.stdout
+
+- name: udev rule to runtime-suspend the NVIDIA GPU
+  ansible.builtin.copy:
+    src: "{{ host_config_dir }}/etc/udev/rules.d/80-nvidia-pm.rules"
+    dest: /etc/udev/rules.d/80-nvidia-pm.rules
+    mode: "0644"
+  when: nouveau_blacklist
+  notify: Reload udev rules
+
+- name: Wi-Fi power saving off
+  ansible.builtin.copy:
+    src: "{{ host_config_dir }}/etc/NetworkManager/conf.d/wifi-powersave-off.conf"
+    dest: /etc/NetworkManager/conf.d/wifi-powersave-off.conf
+    mode: "0644"
+  notify: Restart NetworkManager
+
+- name: logind drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/logind.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Ignore the lid switch (takes effect after reboot)
+  ansible.builtin.copy:
+    src: "{{ host_config_dir }}/etc/systemd/logind.conf.d/lid.conf"
+    dest: /etc/systemd/logind.conf.d/lid.conf
+    mode: "0644"
+
+- name: Never sleep or hibernate
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    masked: true
+  loop: [sleep.target, suspend.target, hibernate.target, hybrid-sleep.target]
+
+- name: SSH server running
+  ansible.builtin.systemd:
+    name: sshd
+    enabled: true
+    state: started
+
+- name: Trust the Tailscale interface
+  ansible.posix.firewalld:
+    zone: trusted
+    interface: tailscale0
+    permanent: true
+    immediate: true
+    state: enabled
+
+- name: Trust the pod and service networks
+  ansible.posix.firewalld:
+    zone: trusted
+    source: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: [10.42.0.0/16, 10.43.0.0/16]

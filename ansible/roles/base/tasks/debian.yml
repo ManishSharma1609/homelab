@@ -1,0 +1,12 @@
+- name: Keep the hostname across cloud-init boots
+  ansible.builtin.copy:
+    dest: /etc/cloud/cloud.cfg.d/99-preserve-hostname.cfg
+    content: "preserve_hostname: true\n"
+    mode: "0644"
+
+- name: Base packages
+  ansible.builtin.apt:
+    name: [curl, jq]
+    state: present
+    update_cache: true
+    cache_valid_time: 86400
